@@ -1,0 +1,85 @@
+[
+  {
+    "title": "QA Automation Engineer (Python/Selenium)",
+    "company": "Trilliant Labs",
+    "location": "Bogotá, Colombia (Remoto)",
+    "url": "https://boards.greenhouse.io/trilliantlabs/jobs/4012345?utm_source=google",
+    "source": "google_jobs",
+    "via": "LinkedIn",
+    "posted": "hace 2 días",
+    "description": "Buscamos QA con experiencia en Python, Selenium y pytest. Diseño de casos de prueba, regresión automatizada, Jira y Xray. Validación de APIs REST con Postman y consultas SQL. Metodología Scrum. 2+ años de experiencia."
+  },
+  {
+    "title": "QA Automation Engineer (Python/Selenium)",
+    "company": "Trilliant Labs",
+    "location": "Colombia",
+    "url": "https://co.linkedin.com/jobs/view/3912345678",
+    "source": "brave",
+    "posted": "2026-11-28T10:00:00Z",
+    "description": "Trilliant Labs busca QA Automation. Python, Selenium, pruebas de regresión."
+  },
+  {
+    "title": "Analista de Pruebas QA",
+    "company": "Bancolombia",
+    "location": "Medellín, Colombia",
+    "url": "https://www.elempleo.com/co/ofertas-trabajo/analista-pruebas-qa-123456",
+    "source": "brave",
+    "posted": "hace 5 días",
+    "description": "Analista de pruebas funcionales y UAT. Diseño y ejecución de casos de prueba, gestión de defectos en Jira, SQL básico, Scrum."
+  },
+  {
+    "title": "QA Engineer - Playwright",
+    "company": "Acme Remote Inc",
+    "location": "Worldwide",
+    "url": "https://remotive.com/remote-jobs/qa/qa-engineer-playwright-998877",
+    "source": "remotive",
+    "posted": "2026-11-25T14:30:00Z",
+    "salary": "$40k - $60k",
+    "description": "Remote QA Engineer. Playwright, TypeScript or Python, API testing with Postman, CI/CD with GitHub Actions. LATAM timezone friendly."
+  },
+  {
+    "title": "Senior QA Lead",
+    "company": "MegaCorp",
+    "location": "Bogotá, Colombia",
+    "url": "https://jobs.lever.co/megacorp/abcd-1234",
+    "source": "google_jobs",
+    "posted": "hace 1 semana",
+    "description": "Lead QA team. 10+ years of experience in test automation, Selenium, Python, Jira, stakeholder management."
+  },
+  {
+    "title": "Tester QA - Trabajo desde casa",
+    "company": "Oportunidades Globales",
+    "location": "Colombia",
+    "url": "http://bit.ly/3xYzTester",
+    "source": "brave",
+    "posted": "hace 1 día",
+    "description": "¡Gana 1500 USD semanales sin experiencia! Solo necesitas inversión inicial para tu kit de inicio. Escribe por WhatsApp o a reclutamiento.global@gmail.com. Ganancias ilimitadas, trabajo QA desde casa."
+  },
+  {
+    "title": "Analista QA",
+    "company": "",
+    "location": "Colombia",
+    "url": "https://empleos-rapidos-co.xyz/qa-analista",
+    "source": "brave",
+    "posted": "hace 3 días",
+    "description": "Analista QA para pruebas de software. Contactar por Telegram. Pago por adelantado de capacitación requerido."
+  },
+  {
+    "title": "Vendedor de software",
+    "company": "Ventas SA",
+    "location": "Cali, Colombia",
+    "url": "https://www.computrabajo.com/oferta/vendedor-123",
+    "source": "brave",
+    "posted": "hace 2 días",
+    "description": "Ventas de licencias de software y pruebas de producto."
+  },
+  {
+    "title": "QA Tester (Manual + Automation)",
+    "company": "StartupLatam",
+    "location": "United States only",
+    "url": "https://remoteok.com/remote-jobs/qa-tester-startuplatam-555",
+    "source": "remoteok",
+    "posted": "2026-10-01T09:00:00Z",
+    "description": "Manual QA and Selenium automation. SQL, Jira. Must be located in the US."
+  }
+]

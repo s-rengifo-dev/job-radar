@@ -1,0 +1,87 @@
+from unittest.mock import patch
+
+from jobradar.http import SourceError
+from jobradar.sources import build_sources
+from jobradar.sources.brave import BraveSource, split_title
+from jobradar.sources.google_jobs import GoogleJobsSource
+from jobradar.sources.remoteok import RemoteOKSource
+from jobradar.sources.remotive import RemotiveSource
+
+CFG = {"search": {"location": "Colombia", "country": "co", "language": "es"},
+       "brave": {"sites": ["linkedin.com/jobs"]}}
+
+
+def test_google_jobs_parsing():
+    payload = {"jobs_results": [{
+        "title": "QA Automation", "company_name": "Acme", "location": "Bogotá",
+        "via": "vía LinkedIn", "description": "Python",
+        "job_highlights": [{"items": ["Selenium", "Jira"]}],
+        "detected_extensions": {"posted_at": "hace 2 días", "salary": "5M COP"},
+        "apply_options": [{"link": "https://linkedin.com/jobs/view/1"}],
+    }]}
+    with patch.dict("os.environ", {"SERPAPI_KEY": "k"}), \
+         patch("jobradar.http.get_json", return_value=payload) as get:
+        jobs = GoogleJobsSource().search("qa", CFG)
+    assert get.call_args.kwargs["params"]["engine"] == "google_jobs"
+    job = jobs[0]
+    assert (job.company, job.via, job.posted, job.salary) == ("Acme", "LinkedIn", "hace 2 días", "5M COP")
+    assert "Selenium" in job.description and job.url.startswith("https://linkedin.com")
+
+
+def test_split_title_variants():
+    assert split_title("QA Engineer - Acme | LinkedIn") == ("QA Engineer", "Acme")
+    assert split_title("Acme hiring QA Engineer in Bogotá, Colombia") == ("QA Engineer", "Acme")
+    assert split_title("Analista QA at Bancolombia") == ("Analista QA", "Bancolombia")
+    # Una ciudad no es una empresa: mejor vacío que inventado.
+    assert split_title("Empleos de QA en Colombia - Computrabajo") == ("Empleos de QA en Colombia", "")
+    assert split_title("Analista QA en Bogotá") == ("Analista QA en Bogotá", "")
+
+
+def test_brave_builds_site_query_and_parses():
+    payload = {"web": {"results": [{
+        "title": "QA Engineer - Acme | LinkedIn", "url": "https://co.linkedin.com/jobs/view/9",
+        "description": "Busca <strong>QA</strong> con Python", "page_age": "2026-11-28T00:00:00"}]}}
+    with patch.dict("os.environ", {"BRAVE_API_KEY": "k"}), \
+         patch("jobradar.http.get_json", return_value=payload) as get:
+        jobs = BraveSource().search("qa automation", CFG)
+    assert "site:linkedin.com/jobs" in get.call_args.kwargs["params"]["q"]
+    assert jobs[0].company == "Acme" and "<strong>" not in jobs[0].description
+
+
+def test_brave_retries_without_country_on_422():
+    calls = []
+
+    def fake(url, params=None, headers=None, **kw):
+        calls.append(dict(params))
+        if "country" in params:
+            raise SourceError("bad country", status=422)
+        return {"web": {"results": []}}
+
+    with patch.dict("os.environ", {"BRAVE_API_KEY": "k"}), patch("jobradar.http.get_json", side_effect=fake):
+        assert BraveSource().search("qa", CFG) == []
+    assert len(calls) == 2 and "country" not in calls[1]
+
+
+def test_remotive_parsing_strips_html():
+    payload = {"jobs": [{"title": "QA", "company_name": "Acme", "url": "https://remotive.com/1",
+                         "candidate_required_location": "Worldwide", "description": "<p>Python</p>",
+                         "publication_date": "2026-11-25T10:00:00", "salary": "$50k"}]}
+    with patch("jobradar.http.get_json", return_value=payload):
+        job = RemotiveSource().search("", CFG)[0]
+    assert job.description == "Python" and job.location == "Worldwide"
+
+
+def test_remoteok_skips_legal_notice():
+    payload = [{"legal": "aviso"},
+               {"position": "QA Tester", "company": "Foo", "url": "https://remoteok.com/1",
+                "tags": ["qa", "python"], "salary_min": 40000, "salary_max": 60000, "date": "2026-11-20T00:00:00+00:00"}]
+    with patch("jobradar.http.get_json", return_value=payload):
+        jobs = RemoteOKSource().search("", CFG)
+    assert len(jobs) == 1 and "40,000" in jobs[0].salary and "python" in jobs[0].description
+
+
+def test_build_sources_skips_missing_keys():
+    with patch.dict("os.environ", {}, clear=True):
+        active, warnings = build_sources(["google_jobs", "remotive", "nope"])
+    assert [s.name for s in active] == ["remotive"]
+    assert len(warnings) == 2
