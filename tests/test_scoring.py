@@ -1,9 +1,13 @@
+from pathlib import Path
+
 import yaml
 
 from jobradar.models import Job
 from jobradar.scoring import score_job
 
-with open("config.yaml", encoding="utf-8") as fh:
+CONFIG_PATH = Path(__file__).parent / "fixtures" / "config.test.yaml"
+
+with open(CONFIG_PATH, encoding="utf-8") as fh:
     PROFILE = yaml.safe_load(fh)["profile"]
 
 

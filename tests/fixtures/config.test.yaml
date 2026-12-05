@@ -1,0 +1,115 @@
+# FIXTURE DE PRUEBAS: no editar para tu búsqueda personal (eso va en /config.yaml).
+# Los tests leen este archivo para que sus resultados no dependan de tu perfil.
+# ===== Perfil: Sebastián Rengifo Medina · QA Funcional & Automation =====
+profile:
+  name: "Sebastián Rengifo Medina"
+
+  # Si el TÍTULO contiene alguno de estos -> +40 puntos
+  target_titles:
+    - qa automation
+    - qa automation engineer
+    - test automation
+    - sdet
+    - qa engineer
+    - qa analyst
+    - analista qa
+    - analista de pruebas
+    - ingeniero de pruebas
+    - ingeniero qa
+    - qa funcional
+    - quality assurance
+    - tester
+    - automatizador
+
+  # Títulos "parecidos" -> +25 puntos
+  title_hints: [qa, test, testing, pruebas, calidad, quality]
+
+  # Habilidad: peso. Se suman (tope 45) buscando en título + descripción.
+  skills:
+    python: 8
+    selenium: 8
+    playwright: 8
+    pytest: 6
+    test automation: 6
+    automatizacion de pruebas: 6
+    automation: 4
+    casos de prueba: 4
+    test cases: 4
+    regresion: 3
+    regression: 3
+    uat: 3
+    postman: 5
+    api: 3
+    rest: 2
+    jira: 4
+    xray: 4
+    sql: 4
+    mysql: 2
+    mongodb: 2
+    scrum: 2
+    agile: 2
+    git: 2
+    github: 1
+    gitlab: 1
+    bitbucket: 1
+    ci/cd: 2
+    cypress: 3
+
+  # Si el título trae esto, no es QA -> -60
+  negative_keywords: [ventas, vendedor, call center, cajero, conductor, mecanico, contador, enfermero, mesero]
+
+  # Dónde puedes trabajar (para remoto: worldwide/latam/americas)
+  accepted_locations:
+    - colombia
+    - popayan
+    - cauca
+    - bogota
+    - medellin
+    - cali
+    - remoto
+    - remote
+    - latam
+    - latin america
+    - latinoamerica
+    - americas
+    - worldwide
+    - anywhere
+    - global
+
+  max_years_experience: 4   # pedir más años que esto resta puntos
+
+search:
+  queries:
+    - "QA automation"
+    - "analista de pruebas"
+    - "QA engineer python selenium"
+    - "tester QA remoto"
+  location: "Colombia"
+  country: co
+  language: es
+
+# Qué fuentes usar (las que no tengan llave en .env se omiten con aviso)
+sources: [google_jobs, brave, remotive, remoteok]
+
+brave:
+  freshness: pm        # pd = día, pw = semana, pm = mes
+  count: 20
+  sites:
+    - linkedin.com/jobs
+    - co.computrabajo.com
+    - elempleo.com
+    - getonbrd.com
+    - co.indeed.com
+    - torre.ai
+
+trust:
+  min_trust: 50        # por debajo se mueve a "descartadas por sospechosas"
+  check_urls: true     # verifica que el enlace responda
+  max_age_days: 45
+  # extra_scam_phrases: ["frase que quieras bloquear"]
+  # extra_trusted_domains: ["empresa-que-conoces.com"]
+
+output:
+  min_match: 40        # afinidad mínima para aparecer
+  max_results: 50
+  db_path: data/seen.db

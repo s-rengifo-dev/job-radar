@@ -10,7 +10,9 @@ from jobradar.pipeline import analyze, dedupe
 from jobradar.report import write_reports
 from jobradar.storage import Storage
 
-with open("config.yaml", encoding="utf-8") as fh:
+CONFIG_PATH = Path(__file__).parent / "fixtures" / "config.test.yaml"
+
+with open(CONFIG_PATH, encoding="utf-8") as fh:
     CFG = yaml.safe_load(fh)
 
 
@@ -37,7 +39,7 @@ def test_demo_end_to_end_filters_scams_and_unrelated():
 
 def test_cli_demo_generates_all_reports():
     with tempfile.TemporaryDirectory() as tmp:
-        assert main(["run", "--demo", "--out", tmp]) == 0
+        assert main(["run", "--demo", "--out", tmp, "--config", str(CONFIG_PATH)]) == 0
         files = {p.suffix for p in Path(tmp).iterdir()}
         assert files == {".html", ".csv", ".json"}
 
