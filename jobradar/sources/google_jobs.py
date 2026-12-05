@@ -8,6 +8,7 @@ from __future__ import annotations
 import os
 
 from .. import http
+from ..http import SourceError
 from ..models import Job
 from .base import Source
 
@@ -30,6 +31,12 @@ class GoogleJobsSource(Source):
                 "api_key": os.environ["SERPAPI_KEY"],
             },
         )
+        error = data.get("error")
+        if error:
+            # SerpAPI responde 200 con {"error": ...}; "sin resultados" no es una falla.
+            if "hasn't returned any results" in error or "no results" in error.lower():
+                return []
+            raise SourceError(f"SerpAPI: {error}")
         return [self._to_job(item) for item in data.get("jobs_results", [])]
 
     @staticmethod

@@ -12,14 +12,16 @@ from .sources.base import Source
 from .trust import assess
 
 
-def collect(sources: list[Source], cfg: dict) -> tuple[list[Job], list[str]]:
+def collect(sources: list[Source], cfg: dict, log=print) -> tuple[list[Job], list[str]]:
     jobs: list[Job] = []
     errors: list[str] = []
     queries = cfg.get("search", {}).get("queries", [])
     for src in sources:
         for query in (queries if src.uses_queries else [""]):
             try:
-                jobs.extend(src.search(query, cfg))
+                found = src.search(query, cfg)
+                log(f"  · {src.name} [{query or 'feed'}]: {len(found)} ofertas")
+                jobs.extend(found)
             except SourceError as exc:
                 errors.append(f"{src.name} [{query or 'feed'}]: {exc}")
     return jobs, errors

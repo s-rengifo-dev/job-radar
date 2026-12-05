@@ -16,7 +16,9 @@ def load_env(path: str = ".env") -> None:
         if not line or line.startswith("#") or "=" not in line:
             continue
         key, value = line.split("=", 1)
-        os.environ.setdefault(key.strip(), value.strip().strip('"').strip("'"))
+        key, value = key.strip(), value.strip().strip('"').strip("'")
+        if value and not os.environ.get(key):  # una variable vacía del sistema no debe tapar al .env
+            os.environ[key] = value
 
 
 def load_config(path: str) -> dict:

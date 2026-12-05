@@ -74,7 +74,7 @@ profile:
     - anywhere
     - global
 
-  max_years_experience: 4   # pedir más años que esto resta puntos
+  max_years_experience: 1   # pedir más años que esto resta puntos
 
 search:
   queries:

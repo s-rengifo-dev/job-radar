@@ -2,11 +2,12 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 from pathlib import Path
 
 from .config import load_config, load_env
 from .models import Job
-from .pipeline import analyze, collect
+from .pipeline import analyze, collect, dedupe
 from .report import write_reports
 from .sources import REGISTRY, build_sources
 from .storage import Storage
@@ -27,6 +28,18 @@ def _print_summary(accepted: list[Job], suspicious: list[Job]) -> None:
         print(f"      {job.url}")
     for job in suspicious[:5]:
         print(f"  ✖ {job.title} — {'; '.join(job.trust_flags[:2])}")
+
+
+def _print_debug(jobs: list[Job], min_match: int, top: int = 15) -> None:
+    """Muestra las mejores ofertas por afinidad, hayan pasado el filtro o no."""
+    ranked = sorted(dedupe(jobs), key=lambda j: j.match_score, reverse=True)[:top]
+    print(f"\n--- DEBUG: top {len(ranked)} por afinidad (umbral = {min_match}) ---")
+    for job in ranked:
+        mark = "✔" if job.match_score >= min_match else "✖"
+        print(f"{mark} {job.match_score:>3} | {job.title[:55]} | {job.company[:20]} | {job.location[:28] or 's/e'}")
+        if job.match_notes:
+            print(f"        notas: {'; '.join(job.match_notes)}")
+    print()
 
 
 def cmd_run(args: argparse.Namespace) -> int:
@@ -51,6 +64,8 @@ def cmd_run(args: argparse.Namespace) -> int:
         print(f"⚠ {err}")
     print(f"Ofertas crudas: {len(jobs)}")
     accepted, suspicious = analyze(jobs, cfg, check_urls=check_urls)
+    if args.debug:
+        _print_debug(jobs, cfg.get("output", {}).get("min_match", 40))
 
     if not args.demo:
         db = Storage(cfg.get("output", {}).get("db_path", "data/seen.db"))
@@ -65,11 +80,26 @@ def cmd_run(args: argparse.Namespace) -> int:
     return 0
 
 
+def _mask(value: str | None) -> str:
+    return f"definida, termina en …{value[-4:]}" if value and len(value) > 8 else "NO definida"
+
+
 def cmd_sources(_: argparse.Namespace) -> int:
+    env = Path(".env")
+    if env.exists():
+        print(f".env encontrado: {env.resolve()}")
+    else:
+        print(f"✖ No hay archivo .env en {Path.cwd()}")
+        if Path(".env.txt").exists():
+            print("  ⚠ Existe '.env.txt': renómbralo a '.env' (Windows suele añadir .txt).")
     load_env()
+    print()
     for name, cls in REGISTRY.items():
-        ok = "✔ lista" if cls().available() else f"✖ falta {', '.join(cls.requires_env)}"
-        print(f"{name:<12} {ok}")
+        if cls().available():
+            keys = ", ".join(f"{k} {_mask(os.getenv(k))}" for k in cls.requires_env)
+            print(f"{name:<12} ✔ lista" + (f" ({keys})" if keys else ""))
+        else:
+            print(f"{name:<12} ✖ falta {', '.join(cls.requires_env)}")
     return 0
 
 
@@ -83,6 +113,7 @@ def main(argv: list[str] | None = None) -> int:
     run.add_argument("--sources", help="lista separada por comas (por defecto, la del config)")
     run.add_argument("--only-new", action="store_true", help="oculta ofertas ya vistas")
     run.add_argument("--no-url-check", action="store_true", help="no verifica que los enlaces respondan")
+    run.add_argument("--debug", action="store_true", help="muestra las mejores ofertas aunque no pasen el filtro")
     run.add_argument("--demo", action="store_true", help="usa datos de ejemplo, sin red ni llaves")
     run.set_defaults(func=cmd_run)
 
