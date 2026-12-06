@@ -55,6 +55,13 @@ class Job:
     english_required: str = ""   # 'B2', '' si no se pudo saber
     english_gap: int = 0         # niveles por encima de lo que aceptas
     english_assumed: bool = False
+    # Enfoque por niveles (focus.py)
+    focus: str = ""
+    focus_label: str = ""
+    tier: int = 0
+    cv: str = ""                 # hoja de vida sugerida para este enfoque
+    highlight: list[str] = field(default_factory=list)   # habilidades tuyas que conviene destacar
+    gaps: list[str] = field(default_factory=list)        # términos de la oferta que no están en tu perfil
     sources_seen: list[str] = field(default_factory=list)
 
     def __post_init__(self) -> None:

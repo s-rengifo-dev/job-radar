@@ -1,59 +1,13 @@
-# ===== Perfil: Sebastián Rengifo Medina · QA Funcional & Automation =====
+# ===== Job Radar · Sebastián Rengifo Medina =====
+# Dos partes:
+#   profile -> lo COMPARTIDO por todos los enfoques (ubicación, inglés, remoto, experiencia)
+#   focus   -> tus enfoques POR NIVELES. El orden importa: el primero es el de mayor prioridad.
+# Cada oferta se asigna al enfoque que mejor encaja con ella.
+
 profile:
   name: "Sebastián Rengifo Medina"
 
-  # Si el TÍTULO contiene alguno de estos -> +40 puntos
-  target_titles:
-    - qa automation
-    - qa automation engineer
-    - test automation
-    - sdet
-    - qa engineer
-    - qa analyst
-    - analista qa
-    - analista de pruebas
-    - ingeniero de pruebas
-    - ingeniero qa
-    - qa funcional
-    - quality assurance
-    - tester
-    - automatizador
-
-  # Títulos "parecidos" -> +25 puntos
-  title_hints: [qa, test, testing, pruebas, calidad, quality]
-
-  # Habilidad: peso. Se suman (tope 45) buscando en título + descripción.
-  skills:
-    python: 8
-    selenium: 8
-    playwright: 8
-    pytest: 6
-    test automation: 6
-    automatizacion de pruebas: 6
-    automation: 4
-    casos de prueba: 4
-    test cases: 4
-    regresion: 3
-    regression: 3
-    uat: 3
-    postman: 5
-    api: 3
-    rest: 2
-    jira: 4
-    xray: 4
-    sql: 4
-    mysql: 2
-    mongodb: 2
-    scrum: 2
-    agile: 2
-    git: 2
-    github: 1
-    gitlab: 1
-    bitbucket: 1
-    ci/cd: 2
-    cypress: 3
-
-  # Si el título trae esto, no es QA -> -60
+  # Si el TÍTULO contiene esto en cualquier enfoque, no es lo tuyo -> -60
   negative_keywords: [ventas, vendedor, call center, cajero, conductor, mecanico, contador, enfermero, mesero]
 
   # Dónde puedes trabajar (para remoto: worldwide/latam/americas)
@@ -76,25 +30,149 @@ profile:
 
   max_years_experience: 4   # pedir más años que esto resta puntos
 
-  # --- Idioma y modalidad ---------------------------------------------------
-  english_level: A2           # tu nivel (A1 a C2). Déjalo vacío para no evaluar el idioma
+  # --- Idioma y modalidad ---
+  english_level: A2           # tu nivel (A1 a C2). Vacío = no evaluar el idioma
   english_tolerance: 1        # niveles por encima del tuyo que aceptas: A2 + 1 = hasta B1
   english_filter: true        # true: oculta las ofertas que EXIGEN más inglés del que aceptas
-  english_penalty_per_level: 25   # solo si english_filter es false: puntos que resta cada nivel de más
-  remote_only: true           # true: solo ofertas 100 % remotas (false para ver también presenciales)
+  english_penalty_per_level: 25   # solo si english_filter es false
+  remote_only: true           # true: solo ofertas 100 % remotas
+
+focus:
+  # ---------------- NIVEL 1 · QA ----------------
+  - id: qa
+    label: "QA y automatización"
+    cv: "CV_QA"                      # nombre de la hoja de vida que usarás para este enfoque
+    queries: ["QA automation", "analista de pruebas", "QA junior remoto"]
+    queries_en: ["QA automation", "QA engineer", "SDET"]   # para fuentes solo en inglés (Himalayas)
+    target_titles:
+      - qa automation
+      - qa automation engineer
+      - test automation
+      - sdet
+      - qa engineer
+      - qa analyst
+      - analista qa
+      - analista de pruebas
+      - ingeniero de pruebas
+      - ingeniero qa
+      - qa funcional
+      - quality assurance
+      - tester
+      - automatizador
+    title_hints: [qa, test, testing, pruebas, calidad, quality]
+    skills:
+      python: 8
+      selenium: 8
+      playwright: 8
+      pytest: 6
+      test automation: 6
+      automatizacion de pruebas: 6
+      automation: 4
+      casos de prueba: 4
+      test cases: 4
+      regresion: 3
+      regression: 3
+      uat: 3
+      postman: 5
+      api: 3
+      rest: 2
+      jira: 4
+      xray: 4
+      sql: 4
+      mysql: 2
+      mongodb: 2
+      scrum: 2
+      agile: 2
+      git: 2
+      github: 1
+      gitlab: 1
+      bitbucket: 1
+      ci/cd: 2
+      cypress: 3
+    # Términos que la oferta puede mencionar y que NO están en tu perfil: el reporte te los
+    # muestra como «la oferta también menciona». Úsalos en tu CV solo si de verdad los conoces.
+    watch_terms: [appium, espresso, "robot framework", jmeter, k6, "rest assured", testng, junit,
+                  cucumber, bdd, gherkin, jenkins, docker, kubernetes, aws, azure, typescript, java]
+
+  # ---------------- NIVEL 2 · BACKEND ----------------
+  - id: backend
+    label: "Desarrollo backend"
+    cv: "CV_Backend"
+    queries: ["desarrollador backend Node.js", "backend developer junior remoto"]
+    queries_en: ["Node.js backend developer", "junior backend engineer"]
+    target_titles:
+      - backend developer
+      - desarrollador backend
+      - node.js developer
+      - nodejs developer
+      - desarrollador node
+      - backend engineer
+      - ingeniero backend
+      - back end developer
+    title_hints: [backend, back end, node, api]
+    skills:
+      node.js: 8
+      nodejs: 8
+      javascript: 5
+      typescript: 4
+      express: 5
+      api rest: 4
+      rest: 3
+      api: 3
+      mysql: 5
+      mongodb: 5
+      sql: 4
+      postgresql: 3
+      git: 2
+      docker: 2
+      jwt: 2
+      java: 3
+      scrum: 2
+      agile: 2
+    negative_keywords: [php, .net, c#, ruby, salesforce, sap]
+    watch_terms: [nestjs, graphql, redis, kafka, rabbitmq, aws, azure, kubernetes, microservices,
+                  microservicios, "spring boot", ci/cd, jest, prisma]
+
+  # ---------------- NIVEL 3 · ANDROID ----------------
+  - id: android
+    label: "Desarrollo Android"
+    cv: "CV_Android"
+    queries: ["desarrollador Android Kotlin", "Android developer junior remoto"]
+    queries_en: ["Android developer Kotlin", "junior Android engineer"]
+    target_titles:
+      - android developer
+      - desarrollador android
+      - kotlin developer
+      - android engineer
+      - mobile developer
+      - desarrollador movil
+      - ingeniero android
+    title_hints: [android, kotlin, mobile, movil]
+    skills:
+      android: 8
+      kotlin: 8
+      android studio: 5
+      jetpack compose: 5
+      jetpack: 4
+      java: 4
+      retrofit: 4
+      mvvm: 3
+      room: 3
+      firebase: 3
+      sqlite: 2
+      rest: 2
+      api: 2
+      git: 2
+      scrum: 2
+    negative_keywords: [ios, swift, flutter, "react native"]
+    watch_terms: [coroutines, hilt, dagger, koin, "clean architecture", espresso, "play store",
+                  "kotlin multiplatform", compose multiplatform, ci/cd, jenkins]
 
 search:
-  queries:
-    - "QA automation"
-    - "analista de pruebas"
-    - "QA junior remoto"
-    - "tester QA remoto"
-    - "QA engineer remote"
-    - "SDET remote"
-    - "QA remoto inglés básico"
   location: "Colombia"
   country: co
   language: es
+  # `queries` generales: solo se usan si ningún enfoque define las suyas.
 
 # Qué fuentes usar (las que no tengan llave en .env se omiten con aviso)
 sources: [google_jobs, brave, jooble, himalayas, remotive, remoteok]
@@ -113,24 +191,18 @@ brave:
 # Jooble: agregador con API gratuita (JOOBLE_API_KEY). Cada ubicación x consulta = 1 llamada.
 jooble:
   locations: ["Colombia", "Remote"]
-  queries: ["QA automation", "analista de pruebas QA", "QA engineer remote"]
 
 # Himalayas: empleo remoto, sin llave. `country` filtra por tu país (quítalo si no devuelve nada).
 himalayas:
   country: CO
-  queries: ["QA automation", "QA engineer", "SDET", "test automation"]
 
 trust:
-  # Portales que exigen pago para postular (JobLeads ya viene bloqueado por defecto).
-  # Agrega aquí los que descubras: se ocultan por completo del reporte.
-  blocked_domains: []
-  min_trust: 50        # por debajo se mueve a "descartadas por sospechosas"
+  blocked_domains: []  # portales que exigen pago (JobLeads ya viene bloqueado)
+  min_trust: 50        # por debajo se mueve a «descartadas por sospechosas»
   check_urls: true     # verifica que el enlace responda
   max_age_days: 45
-  # extra_scam_phrases: ["frase que quieras bloquear"]
-  # extra_trusted_domains: ["empresa-que-conoces.com"]
 
 output:
-  min_match: 40        # afinidad mínima para aparecer
-  max_results: 50
+  min_match: 40        # afinidad mínima (cada enfoque puede definir la suya con `min_match`)
+  max_results: 30      # por nivel
   db_path: data/seen.db

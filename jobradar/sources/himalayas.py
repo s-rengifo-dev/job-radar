@@ -22,6 +22,7 @@ def _posted(value) -> str:
 
 class HimalayasSource(Source):
     name = "himalayas"
+    query_language = "en"
     URL = "https://himalayas.app/jobs/api/search"
 
     def search(self, query: str, cfg: dict) -> list[Job]:

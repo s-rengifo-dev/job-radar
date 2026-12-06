@@ -6,6 +6,7 @@ from datetime import datetime
 
 from . import http
 from .http import SourceError
+from .focus import assign_focus, build_focuses
 from .models import Job
 from .scoring import score_job
 from .sources.base import Source
@@ -67,25 +68,28 @@ def hidden_reason(job: Job, profile: dict) -> str | None:
 
 def analyze(jobs: list[Job], cfg: dict, check_urls: bool = True,
             now: datetime | None = None, stats: dict | None = None) -> tuple[list[Job], list[Job]]:
-    """Devuelve (aceptadas ordenadas, descartadas por sospechosas).
+    """Devuelve (aceptadas ordenadas por nivel y prioridad, descartadas por sospechosas).
 
-    Si se pasa `stats`, se llena con cuántas ofertas relevantes ocultaron los
-    filtros del perfil (`hidden_onsite`, `hidden_english`).
+    Cada oferta se asigna al enfoque que mejor encaja (focus.py). Si se pasa `stats`, se
+    llena con cuántas ofertas relevantes ocultaron los filtros del perfil
+    (`hidden_onsite`, `hidden_english`).
     """
     stats = stats if stats is not None else {}
-    profile = cfg.get("profile", {})
     out_cfg = cfg.get("output", {})
     trust_cfg = cfg.get("trust", {})
-    min_match = out_cfg.get("min_match", 35)
     min_trust = trust_cfg.get("min_trust", 50)
+    focuses = build_focuses(cfg)
+    by_id = {f["id"]: f for f in focuses}
 
     jobs, _ = drop_blocked(jobs, trust_cfg)
-    scored = [score_job(j, profile) for j in dedupe(jobs)]
+    scored = [assign_focus(j, focuses) for j in dedupe(jobs)]
+
     relevant = []
     for job in scored:
-        if job.match_score < min_match:
+        focus = by_id[job.focus]
+        if job.match_score < focus["min_match"]:
             continue
-        reason = hidden_reason(job, profile)
+        reason = hidden_reason(job, focus["profile"])
         if reason:
             stats[f"hidden_{reason}"] = stats.get(f"hidden_{reason}", 0) + 1
         else:
@@ -101,5 +105,11 @@ def analyze(jobs: list[Job], cfg: dict, check_urls: bool = True,
 
     accepted = [j for j in relevant if j.trust_score >= min_trust]
     suspicious = [j for j in relevant if j.trust_score < min_trust]
-    accepted.sort(key=lambda j: (j.rank, j.match_score), reverse=True)
-    return accepted[: out_cfg.get("max_results", 50)], suspicious
+    accepted.sort(key=lambda j: (j.tier, -j.rank, -j.match_score))
+
+    limit, per_tier, limited = out_cfg.get("max_results", 50), {}, []
+    for job in accepted:  # `max_results` cuenta por nivel, para que uno no tape a los demás
+        per_tier[job.tier] = per_tier.get(job.tier, 0) + 1
+        if per_tier[job.tier] <= limit:
+            limited.append(job)
+    return limited, suspicious

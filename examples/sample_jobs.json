@@ -109,5 +109,23 @@
     "source": "brave",
     "posted": "hace 2 días",
     "description": "Posición para personas en Colombia. Inglés básico para leer documentación técnica. Pruebas manuales, casos de prueba, Jira, Postman y SQL. Scrum."
+  },
+  {
+    "title": "Desarrollador Backend Node.js Junior - Remoto",
+    "company": "Devsu Colombia",
+    "location": "Colombia",
+    "url": "https://boards.greenhouse.io/devsu/jobs/901",
+    "source": "google_jobs",
+    "posted": "hace 4 días",
+    "description": "Posición remota. Node.js, Express, APIs REST, MySQL y MongoDB. Git y metodologías ágiles (Scrum). Docker es un plus. 1+ años de experiencia."
+  },
+  {
+    "title": "Android Developer Kotlin (Junior) - Remoto",
+    "company": "Mobiquity LATAM",
+    "location": "Colombia",
+    "url": "https://jobs.lever.co/mobiquity/abc-901",
+    "source": "brave",
+    "posted": "hace 2 días",
+    "description": "Remoto en Latinoamérica. Kotlin, Android Studio, Jetpack Compose, Retrofit y MVVM. Firebase y consumo de APIs REST. Git. Se valora experiencia con pruebas (Espresso)."
   }
 ]

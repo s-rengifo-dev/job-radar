@@ -10,8 +10,9 @@ from pathlib import Path
 from .models import Job
 from .trust import verdict
 
-CSV_FIELDS = ["rank", "match_score", "trust_score", "title", "company", "location",
-              "source", "via", "posted", "salary", "url", "matched_skills", "trust_flags"]
+CSV_FIELDS = ["tier", "focus", "rank", "match_score", "trust_score", "title", "company", "location",
+              "source", "via", "posted", "salary", "url", "cv", "highlight", "gaps",
+              "matched_skills", "trust_flags"]
 
 _CSS = """
 :root{--bg:#f7f7f5;--card:#fff;--text:#1d1d1b;--muted:#6b6b66;--line:#e4e4df;
@@ -46,13 +47,21 @@ def _card(job: Job) -> str:
     if job.english_required:
         guess = " (supuesto)" if job.english_assumed else ""
         extra += f"<span class='b'>Inglés {escape(job.english_required)}{guess}</span>"
+    cv_bits = []
+    if job.cv:
+        cv_bits.append(f"<strong>CV sugerido:</strong> {escape(job.cv)}")
+    if job.highlight:
+        cv_bits.append("<strong>Destaca:</strong> " + ", ".join(escape(h) for h in job.highlight))
+    if job.gaps:
+        cv_bits.append("<strong>La oferta también menciona:</strong> " + ", ".join(escape(g) for g in job.gaps))
+    cv_line = f"<div class='skills'>{' · '.join(cv_bits)}</div>" if cv_bits else ""
     return (
         f"<article class='job'><div class='top'><div>"
         f"<h2><a href='{safe_url}' target='_blank' rel='noopener noreferrer'>{escape(job.title)}</a></h2>"
         f"<div class='meta'>{meta}</div>{salary}</div>"
         f"<div class='badges'>{extra}<span class='b'>Afinidad {job.match_score}</span>"
         f"<span class='b {v}'>Confianza {job.trust_score} · {v}</span></div></div>"
-        f"<div class='skills'><strong>Coincide con:</strong> {skills}</div>"
+        f"<div class='skills'><strong>Coincide con:</strong> {skills}</div>{cv_line}"
         f"{'<ul class=flags>' + flags + '</ul>' if flags else ''}</article>"
     )
 
@@ -64,7 +73,12 @@ def write_reports(accepted: list[Job], suspicious: list[Job], out_dir: str,
     stamp = datetime.now().strftime("%Y-%m-%d")
     paths = {k: out / f"ofertas_{stamp}.{k}" for k in ("html", "csv", "json")}
 
-    cards = "".join(_card(j) for j in accepted) or "<p class='sub'>Sin ofertas nuevas que cumplan los filtros.</p>"
+    sections = []
+    for tier in sorted({j.tier for j in accepted}):
+        group = [j for j in accepted if j.tier == tier]
+        sections.append(f"<h3>Nivel {tier} · {escape(group[0].focus_label)} ({len(group)})</h3>"
+                        + "".join(_card(j) for j in group))
+    cards = "".join(sections) or "<p class='sub'>Sin ofertas nuevas que cumplan los filtros.</p>"
     flagged = (
         "<h3>Descartadas por sospechosas</h3>" + "".join(_card(j) for j in suspicious)
         if suspicious else ""
@@ -85,6 +99,8 @@ def write_reports(accepted: list[Job], suspicious: list[Job], out_dir: str,
         for job in accepted:
             row = job.to_dict()
             row["matched_skills"] = "; ".join(job.matched_skills)
+            row["highlight"] = "; ".join(job.highlight)
+            row["gaps"] = "; ".join(job.gaps)
             row["trust_flags"] = "; ".join(job.trust_flags)
             writer.writerow(row)
 

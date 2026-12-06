@@ -61,6 +61,31 @@ python -m jobradar run --only-new      # solo ofertas que no habías visto
 El reporte queda en `output/ofertas_AAAA-MM-DD.html` (también `.csv` y `.json`).
 Sin llaves igual funcionan `remotive` y `remoteok`.
 
+## Enfoques por niveles
+
+Una sola búsqueda puede cubrir varios perfiles, ordenados por prioridad. En `config.yaml`:
+
+```yaml
+focus:
+  - id: qa            # nivel 1: el de mayor prioridad
+    label: "QA y automatización"
+    cv: "CV_QA"
+    queries: ["QA automation", "analista de pruebas"]
+    target_titles: [qa automation, analista de pruebas]
+    skills: {python: 8, selenium: 8}
+  - id: backend       # nivel 2
+    ...
+  - id: android       # nivel 3
+    ...
+```
+
+- Cada oferta se puntúa contra **todos** los enfoques y se asigna al que mejor encaja (si empatan, gana el de número más bajo).
+- El bloque `profile` guarda lo compartido (ubicaciones, inglés, remoto) y cada enfoque puede sobrescribirlo.
+- El reporte agrupa las ofertas por nivel. Cada una muestra el **CV sugerido**, las habilidades tuyas que conviene **destacar**
+  y los términos que la oferta menciona (`watch_terms`) y **no están en tu perfil**: úsalos en tu CV solo si de verdad los conoces.
+- `python -m jobradar run --focus qa` busca solo ese nivel y ahorra cuota de las APIs.
+- Un `config.yaml` sin bloque `focus` sigue funcionando como un único enfoque.
+
 ## Cómo se calcula cada puntaje
 
 **Afinidad (0-100)** — `jobradar/scoring.py`, todo configurable en `config.yaml`
