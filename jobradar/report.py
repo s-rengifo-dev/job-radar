@@ -42,11 +42,15 @@ def _card(job: Job) -> str:
     safe_url = escape(job.url, quote=True) if job.url.startswith(("http://", "https://")) else "#"
     meta = " · ".join(escape(x) for x in (job.company, job.location, job.via or job.source, job.posted) if x)
     salary = f"<div class='meta'>💰 {escape(job.salary)}</div>" if job.salary else ""
+    extra = ("<span class='b'>Remoto</span>" if job.remote else "")
+    if job.english_required:
+        guess = " (supuesto)" if job.english_assumed else ""
+        extra += f"<span class='b'>Inglés {escape(job.english_required)}{guess}</span>"
     return (
         f"<article class='job'><div class='top'><div>"
         f"<h2><a href='{safe_url}' target='_blank' rel='noopener noreferrer'>{escape(job.title)}</a></h2>"
         f"<div class='meta'>{meta}</div>{salary}</div>"
-        f"<div class='badges'><span class='b'>Afinidad {job.match_score}</span>"
+        f"<div class='badges'>{extra}<span class='b'>Afinidad {job.match_score}</span>"
         f"<span class='b {v}'>Confianza {job.trust_score} · {v}</span></div></div>"
         f"<div class='skills'><strong>Coincide con:</strong> {skills}</div>"
         f"{'<ul class=flags>' + flags + '</ul>' if flags else ''}</article>"

@@ -7,7 +7,7 @@ from pathlib import Path
 
 from .config import load_config, load_env
 from .models import Job
-from .pipeline import analyze, collect, dedupe, drop_blocked
+from .pipeline import analyze, collect, dedupe, drop_blocked, hidden_reason
 from .report import write_reports
 from .sources import REGISTRY, build_sources
 from .storage import Storage
@@ -30,13 +30,26 @@ def _print_summary(accepted: list[Job], suspicious: list[Job]) -> None:
         print(f"  ✖ {job.title} — {'; '.join(job.trust_flags[:2])}")
 
 
-def _print_debug(jobs: list[Job], min_match: int, top: int = 15) -> None:
+def _tags(job: Job) -> str:
+    parts = ["remoto" if job.remote else "presencial/híbrido"]
+    if job.english_required:
+        parts.append(f"inglés {job.english_required}" + ("?" if job.english_assumed else ""))
+    return ", ".join(parts)
+
+
+def _print_debug(jobs: list[Job], cfg: dict, top: int = 15) -> None:
     """Muestra las mejores ofertas por afinidad, hayan pasado el filtro o no."""
-    ranked = sorted(dedupe(jobs), key=lambda j: j.match_score, reverse=True)[:top]
+    min_match = cfg.get("output", {}).get("min_match", 40)
+    profile = cfg.get("profile", {})
+    kept, _ = drop_blocked(jobs, cfg.get("trust", {}))  # las bloqueadas nunca se puntúan
+    ranked = sorted(dedupe(kept), key=lambda j: j.match_score, reverse=True)[:top]
     print(f"\n--- DEBUG: top {len(ranked)} por afinidad (umbral = {min_match}) ---")
     for job in ranked:
-        mark = "✔" if job.match_score >= min_match else "✖"
-        print(f"{mark} {job.match_score:>3} | {job.title[:55]} | {job.company[:20]} | {job.location[:28] or 's/e'}")
+        if hidden_reason(job, profile):
+            mark = "⊘"  # oculta por un filtro de tu perfil (remoto / inglés)
+        else:
+            mark = "✔" if job.match_score >= min_match else "✖"
+        print(f"{mark} {job.match_score:>3} | {job.title[:50]} | {job.company[:18]} | {_tags(job)}")
         if job.match_notes:
             print(f"        notas: {'; '.join(job.match_notes)}")
     print()
@@ -66,9 +79,16 @@ def cmd_run(args: argparse.Namespace) -> int:
     _, blocked = drop_blocked(jobs, cfg.get("trust", {}))
     if blocked:
         print(f"⊘ {len(blocked)} ofertas ocultas por venir de portales que exigen pago para postular")
-    accepted, suspicious = analyze(jobs, cfg, check_urls=check_urls)
+    stats: dict = {}
+    accepted, suspicious = analyze(jobs, cfg, check_urls=check_urls, stats=stats)
+    profile = cfg.get("profile", {})
+    if stats.get("hidden_onsite"):
+        print(f"⊘ {stats['hidden_onsite']} ofertas relevantes ocultas por no ser remotas (profile.remote_only)")
+    if stats.get("hidden_english"):
+        print(f"⊘ {stats['hidden_english']} ofertas relevantes ocultas por exigir más inglés del que aceptas "
+              f"({str(profile.get('english_level', '')).upper()} + {profile.get('english_tolerance', 1)} nivel)")
     if args.debug:
-        _print_debug(jobs, cfg.get("output", {}).get("min_match", 40))
+        _print_debug(jobs, cfg)
 
     if not args.demo:
         db = Storage(cfg.get("output", {}).get("db_path", "data/seen.db"))

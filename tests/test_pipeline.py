@@ -81,3 +81,28 @@ def test_drop_blocked_reports_what_it_removed():
     b = Job("QA", "B", "", "https://linkedin.com/jobs/1", "x")
     kept, dropped = drop_blocked([a, b])
     assert kept == [b] and dropped == [a]
+
+
+def test_collect_stops_querying_a_source_after_a_fatal_error():
+    from jobradar.http import SourceError
+    from jobradar.pipeline import collect
+    from jobradar.sources.base import Source
+
+    class Broken(Source):
+        name = "broken"
+        calls = 0
+
+        def search(self, query, cfg):
+            Broken.calls += 1
+            raise SourceError("llave inválida", status=422, fatal=True)
+
+    class Fine(Source):
+        name = "fine"
+
+        def search(self, query, cfg):
+            return [Job("QA", "Acme", "", "https://a.com/1", "fine")]
+
+    cfg = {"search": {"queries": ["a", "b", "c", "d"]}}
+    jobs, errors = collect([Broken(), Fine()], cfg, log=lambda *_: None)
+    assert Broken.calls == 1 and len(errors) == 1     # no repite 4 veces el mismo error
+    assert len(jobs) == 4                             # y las demás fuentes siguen

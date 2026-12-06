@@ -47,4 +47,5 @@ class HimalayasSource(Source):
             posted=_posted(item.get("pubDate")),
             salary=salary,
             via="himalayas.app",
+            remote=True,
         )

@@ -40,6 +40,15 @@ TRUSTED_DOMAINS = (
 BLOCKED_DOMAINS = ("jobleads.com", "jobleads.io", "jobleads.de")
 
 
+def is_blocked_url(url: str, cfg: dict | None = None) -> str | None:
+    """Dominio bloqueado al que apunta un enlace, o None."""
+    host = host_of(url)
+    for domain in BLOCKED_DOMAINS + tuple((cfg or {}).get("blocked_domains", [])):
+        if _on(host, (domain,)):
+            return domain
+    return None
+
+
 def is_blocked(job: Job, cfg: dict | None = None) -> str | None:
     """Devuelve el dominio bloqueado que corresponde a la oferta, o None.
 
@@ -47,11 +56,12 @@ def is_blocked(job: Job, cfg: dict | None = None) -> str | None:
     como Jooble, cuyo enlace propio solo redirige).
     """
     cfg = cfg or {}
-    host = host_of(job.url)
+    by_link = is_blocked_url(job.url, cfg)
+    if by_link:
+        return by_link
     via = fold(job.via).replace(" ", "")
     for domain in BLOCKED_DOMAINS + tuple(cfg.get("blocked_domains", [])):
-        brand = domain.split(".")[0]
-        if _on(host, (domain,)) or domain in via or via == brand:
+        if domain in via or via == domain.split(".")[0]:
             return domain
     return None
 

@@ -44,6 +44,7 @@ class Job:
     posted: str = ""
     salary: str = ""
     via: str = ""
+    remote: bool | None = None  # None = la fuente no lo sabe; se deduce del texto
     # Resultados del análisis
     match_score: int = 0
     matched_skills: list[str] = field(default_factory=list)
@@ -51,6 +52,9 @@ class Job:
     trust_score: int = 100
     trust_flags: list[str] = field(default_factory=list)
     url_alive: bool | None = None
+    english_required: str = ""   # 'B2', '' si no se pudo saber
+    english_gap: int = 0         # niveles por encima de lo que aceptas
+    english_assumed: bool = False
     sources_seen: list[str] = field(default_factory=list)
 
     def __post_init__(self) -> None:

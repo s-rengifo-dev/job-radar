@@ -32,4 +32,5 @@ class RemoteOKSource(Source):
             posted=item.get("date", ""),
             salary=salary,
             via="remoteok.com",
+            remote=True,
         )

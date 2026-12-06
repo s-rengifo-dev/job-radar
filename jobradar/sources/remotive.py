@@ -32,4 +32,5 @@ class RemotiveSource(Source):
             posted=item.get("publication_date", ""),
             salary=item.get("salary", ""),
             via="remotive.com",
+            remote=True,
         )

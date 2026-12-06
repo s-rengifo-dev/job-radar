@@ -14,9 +14,10 @@ _session.headers["User-Agent"] = USER_AGENT
 class SourceError(Exception):
     """Falla al consultar una fuente (red, auth, formato)."""
 
-    def __init__(self, message: str, status: int | None = None):
+    def __init__(self, message: str, status: int | None = None, fatal: bool = False):
         super().__init__(message)
         self.status = status
+        self.fatal = fatal  # True: repetir la consulta no sirve (p. ej. llave inválida)
 
 
 _SECRET = re.compile(r"(api[_-]?key|token|key)=[^&\s'\"]+", re.I)

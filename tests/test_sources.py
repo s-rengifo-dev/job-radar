@@ -149,3 +149,50 @@ def test_source_uses_its_own_queries_when_configured():
     assert HimalayasSource().queries_for(cfg) == ["QA engineer", "SDET"]
     assert RemotiveSource().queries_for(cfg) == [""]            # feed fijo
     assert BraveSource().queries_for(cfg) == ["analista de pruebas"]  # cae a la general
+
+
+def _gj_item(options, via="vía JobLeads"):
+    return {"title": "QA", "company_name": "Acme", "location": "Bogotá", "via": via,
+            "apply_options": [{"title": t, "link": l} for t, l in options]}
+
+
+def test_google_jobs_prefers_free_apply_option_over_paywalled_one():
+    item = _gj_item([("JobLeads", "https://www.jobleads.com/co/job/qa-1"),
+                     ("Indeed", "https://co.indeed.com/viewjob?jk=abc")])
+    job = GoogleJobsSource._to_job(item, {})
+    assert job.url == "https://co.indeed.com/viewjob?jk=abc"
+    assert job.via == "co.indeed.com"           # ya no figura como JobLeads
+    from jobradar.trust import is_blocked
+    assert is_blocked(job) is None
+
+
+def test_google_jobs_keeps_blocked_link_when_it_is_the_only_option():
+    from jobradar.trust import is_blocked
+
+    job = GoogleJobsSource._to_job(_gj_item([("JobLeads", "https://www.jobleads.com/co/job/qa-1")]), {})
+    assert is_blocked(job) == "jobleads.com"     # se ocultará más adelante
+
+
+def test_google_jobs_respects_user_blocked_domains():
+    item = _gj_item([("Otro", "https://pago.example.com/1"), ("LinkedIn", "https://linkedin.com/jobs/view/2")],
+                    via="vía Otro")
+    job = GoogleJobsSource._to_job(item, {"blocked_domains": ["pago.example.com"]})
+    assert job.url == "https://linkedin.com/jobs/view/2"
+
+
+def test_brave_invalid_token_is_fatal_and_not_retried():
+    body = 'HTTP 422: {"error":{"code":"SUBSCRIPTION_TOKEN_INVALID"}}'
+    calls = []
+
+    def fake(url, params=None, headers=None, **kw):
+        calls.append(1)
+        raise SourceError(body, status=422)
+
+    with patch.dict("os.environ", {"BRAVE_API_KEY": "mala"}), patch("jobradar.http.get_json", side_effect=fake):
+        try:
+            BraveSource().search("qa", CFG)
+        except SourceError as exc:
+            assert exc.fatal and "BRAVE_API_KEY" in str(exc)
+        else:
+            raise AssertionError("debía lanzar SourceError")
+    assert len(calls) == 1        # antes se hacía una segunda llamada inútil sin país

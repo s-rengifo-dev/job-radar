@@ -35,8 +35,12 @@ Por eso cada fuente es un *plugin* (`jobradar/sources/`) y se usan alternativas 
 |---|---|---|
 | `google_jobs` | El panel de empleos de Google (vía SerpAPI) | `SERPAPI_KEY` |
 | `brave` | Búsqueda web restringida a portales de empleo (`site:`) | `BRAVE_API_KEY` |
+| `jooble` | Agregador con miles de portales (incluye ofertas de LinkedIn e Indeed) | `JOOBLE_API_KEY` (gratis, por solicitud) |
+| `himalayas` | Empleo remoto con filtro por país | no |
 | `remotive` | Feed público de QA remoto | no |
 | `remoteok` | Feed público de remoto | no |
+
+Los portales que exigen pago para postular (por ejemplo JobLeads) se **ocultan** automáticamente; la lista se amplía con `trust.blocked_domains` en `config.yaml`.
 
 Agregar otra fuente = una clase con un método `search()` (ver `sources/remotive.py`, ~30 líneas).
 
@@ -68,6 +72,13 @@ Sin llaves igual funcionan `remotive` y `remoteok`.
 | Ubicación aceptada (Colombia / remoto LATAM / worldwide) | +15 (−30 si está fuera de alcance) |
 | Área ajena (ventas, call center…) | −60 |
 | Cargo senior/lead, o pide más años de los que tienes | −15 / −20 |
+| Inglés compatible con tu nivel (CEFR) | +8 |
+
+**Filtros del perfil** (`config.yaml`): `remote_only` muestra solo ofertas 100 % remotas, y `english_level` /
+`english_tolerance` ocultan las que *exigen* más inglés del que aceptas (A2 + 1 nivel = hasta B1). El nivel se
+detecta por códigos CEFR («B2»), palabras («inglés avanzado», «basic English») o «bilingüe». Si el inglés es
+«deseable» no cuenta como requisito, y los supuestos (oferta escrita en inglés sin indicar nivel) solo restan
+puntos, nunca ocultan.
 
 **Confianza (0-100)** — `jobradar/trust.py`. Cada penalización queda escrita en la oferta.
 

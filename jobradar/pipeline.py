@@ -23,6 +23,8 @@ def collect(sources: list[Source], cfg: dict, log=print) -> tuple[list[Job], lis
                 jobs.extend(found)
             except SourceError as exc:
                 errors.append(f"{src.name} [{query or 'feed'}]: {exc}")
+                if exc.fatal or exc.status in (401, 403):
+                    break  # misma falla en todas las consultas: no la repitas
     return jobs, errors
 
 
@@ -53,9 +55,24 @@ def dedupe(jobs: list[Job]) -> list[Job]:
     return list(merged.values())
 
 
+def hidden_reason(job: Job, profile: dict) -> str | None:
+    """Motivo por el que un filtro de tu perfil oculta la oferta ('onsite' o 'english')."""
+    if profile.get("remote_only") and not job.remote:
+        return "onsite"
+    if (profile.get("english_level") and profile.get("english_filter", True)
+            and job.english_gap > 0 and not job.english_assumed):
+        return "english"
+    return None
+
+
 def analyze(jobs: list[Job], cfg: dict, check_urls: bool = True,
-            now: datetime | None = None) -> tuple[list[Job], list[Job]]:
-    """Devuelve (aceptadas ordenadas, descartadas por sospechosas)."""
+            now: datetime | None = None, stats: dict | None = None) -> tuple[list[Job], list[Job]]:
+    """Devuelve (aceptadas ordenadas, descartadas por sospechosas).
+
+    Si se pasa `stats`, se llena con cuántas ofertas relevantes ocultaron los
+    filtros del perfil (`hidden_onsite`, `hidden_english`).
+    """
+    stats = stats if stats is not None else {}
     profile = cfg.get("profile", {})
     out_cfg = cfg.get("output", {})
     trust_cfg = cfg.get("trust", {})
@@ -64,7 +81,15 @@ def analyze(jobs: list[Job], cfg: dict, check_urls: bool = True,
 
     jobs, _ = drop_blocked(jobs, trust_cfg)
     scored = [score_job(j, profile) for j in dedupe(jobs)]
-    relevant = [j for j in scored if j.match_score >= min_match]
+    relevant = []
+    for job in scored:
+        if job.match_score < min_match:
+            continue
+        reason = hidden_reason(job, profile)
+        if reason:
+            stats[f"hidden_{reason}"] = stats.get(f"hidden_{reason}", 0) + 1
+        else:
+            relevant.append(job)
 
     if check_urls and relevant:  # solo verificamos enlaces de lo que sí importa
         with ThreadPoolExecutor(max_workers=8) as pool:

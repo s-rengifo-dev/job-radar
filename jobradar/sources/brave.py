@@ -64,6 +64,12 @@ class BraveSource(Source):
         try:
             data = http.get_json(self.URL, params=params, headers=headers)
         except SourceError as exc:
+            if "TOKEN_INVALID" in str(exc) or exc.status in (401, 403):
+                raise SourceError(
+                    "Brave rechazó la llave BRAVE_API_KEY. Revisa en .env que sea la llave del "
+                    "plan Search, sin espacios ni comillas (o quita 'brave' de `sources`).",
+                    status=exc.status, fatal=True,
+                ) from exc
             if exc.status != 422:
                 raise
             params.pop("country")  # país no soportado: reintenta sin él

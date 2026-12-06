@@ -81,5 +81,33 @@
     "source": "remoteok",
     "posted": "2026-10-01T09:00:00Z",
     "description": "Manual QA and Selenium automation. SQL, Jira. Must be located in the US."
+  },
+  {
+    "title": "QA Automation Engineer",
+    "company": "Confidencial",
+    "location": "Colombia (Remoto)",
+    "url": "https://jooble.org/desc/-4455667788",
+    "source": "jooble",
+    "via": "jobleads.com",
+    "posted": "hace 1 día",
+    "description": "Python, Selenium y pytest. Para ver los detalles y postular debes activar tu membresía."
+  },
+  {
+    "title": "Analista de Pruebas QA - 100% remoto",
+    "company": "Globant Latam",
+    "location": "Colombia",
+    "url": "https://boards.greenhouse.io/globant/jobs/777",
+    "source": "google_jobs",
+    "posted": "hace 3 días",
+    "description": "Trabajo 100% remoto. Se requiere inglés avanzado (C1) para reuniones diarias con el cliente. Selenium, Jira y SQL."
+  },
+  {
+    "title": "QA Tester Junior - Remoto",
+    "company": "Softek Colombia",
+    "location": "Colombia",
+    "url": "https://www.elempleo.com/co/ofertas-trabajo/qa-tester-junior-remoto-555",
+    "source": "brave",
+    "posted": "hace 2 días",
+    "description": "Posición para personas en Colombia. Inglés básico para leer documentación técnica. Pruebas manuales, casos de prueba, Jira, Postman y SQL. Scrum."
   }
 ]

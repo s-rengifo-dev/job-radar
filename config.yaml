@@ -74,15 +74,24 @@ profile:
     - anywhere
     - global
 
-  max_years_experience: 1   # pedir más años que esto resta puntos
+  max_years_experience: 4   # pedir más años que esto resta puntos
+
+  # --- Idioma y modalidad ---------------------------------------------------
+  english_level: A2           # tu nivel (A1 a C2). Déjalo vacío para no evaluar el idioma
+  english_tolerance: 1        # niveles por encima del tuyo que aceptas: A2 + 1 = hasta B1
+  english_filter: true        # true: oculta las ofertas que EXIGEN más inglés del que aceptas
+  english_penalty_per_level: 25   # solo si english_filter es false: puntos que resta cada nivel de más
+  remote_only: true           # true: solo ofertas 100 % remotas (false para ver también presenciales)
 
 search:
   queries:
     - "QA automation"
     - "analista de pruebas"
-    - "QA junior"
+    - "QA junior remoto"
     - "tester QA remoto"
+    - "QA engineer remote"
     - "SDET remote"
+    - "QA remoto inglés básico"
   location: "Colombia"
   country: co
   language: es
@@ -112,6 +121,8 @@ himalayas:
   queries: ["QA automation", "QA engineer", "SDET", "test automation"]
 
 trust:
+  # Portales que exigen pago para postular (JobLeads ya viene bloqueado por defecto).
+  # Agrega aquí los que descubras: se ocultan por completo del reporte.
   blocked_domains: []
   min_trust: 50        # por debajo se mueve a "descartadas por sospechosas"
   check_urls: true     # verifica que el enlace responda
