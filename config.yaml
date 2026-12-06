@@ -80,14 +80,15 @@ search:
   queries:
     - "QA automation"
     - "analista de pruebas"
-    - "QA engineer python selenium"
+    - "QA junior"
     - "tester QA remoto"
+    - "SDET remote"
   location: "Colombia"
   country: co
   language: es
 
 # Qué fuentes usar (las que no tengan llave en .env se omiten con aviso)
-sources: [google_jobs, brave, remotive, remoteok]
+sources: [google_jobs, brave, jooble, himalayas, remotive, remoteok]
 
 brave:
   freshness: pm        # pd = día, pw = semana, pm = mes
@@ -100,7 +101,18 @@ brave:
     - co.indeed.com
     - torre.ai
 
+# Jooble: agregador con API gratuita (JOOBLE_API_KEY). Cada ubicación x consulta = 1 llamada.
+jooble:
+  locations: ["Colombia", "Remote"]
+  queries: ["QA automation", "analista de pruebas QA", "QA engineer remote"]
+
+# Himalayas: empleo remoto, sin llave. `country` filtra por tu país (quítalo si no devuelve nada).
+himalayas:
+  country: CO
+  queries: ["QA automation", "QA engineer", "SDET", "test automation"]
+
 trust:
+  blocked_domains: []
   min_trust: 50        # por debajo se mueve a "descartadas por sospechosas"
   check_urls: true     # verifica que el enlace responda
   max_age_days: 45

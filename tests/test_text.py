@@ -35,3 +35,19 @@ def test_parse_age_iso_and_relative():
 def test_parse_age_unknown_returns_none():
     assert parse_age_days("", NOW) is None
     assert parse_age_days("cuando sea", NOW) is None
+
+
+def test_http_errors_include_server_message_and_hide_keys():
+    from unittest.mock import MagicMock, patch
+    from jobradar import http
+
+    resp = MagicMock(status_code=401, text='{"error": "Invalid API key"}')
+    with patch.object(http._session, "get", return_value=resp):
+        try:
+            http.get_json("https://serpapi.com/search.json?api_key=SECRETO123", retries=0)
+        except http.SourceError as exc:
+            assert "Invalid API key" in str(exc) and exc.status == 401
+            assert "SECRETO123" not in str(exc)
+        else:
+            raise AssertionError("debía lanzar SourceError")
+    assert "SECRETO123" not in http.redact("GET https://x.com/?api_key=SECRETO123&q=a")

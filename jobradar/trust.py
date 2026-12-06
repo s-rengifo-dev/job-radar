@@ -36,6 +36,26 @@ TRUSTED_DOMAINS = (
 )
 
 
+# Portales que exigen membresía de pago para postular: se ocultan por completo.
+BLOCKED_DOMAINS = ("jobleads.com", "jobleads.io", "jobleads.de")
+
+
+def is_blocked(job: Job, cfg: dict | None = None) -> str | None:
+    """Devuelve el dominio bloqueado que corresponde a la oferta, o None.
+
+    Mira el enlace y también `via` (el portal de origen que informan agregadores
+    como Jooble, cuyo enlace propio solo redirige).
+    """
+    cfg = cfg or {}
+    host = host_of(job.url)
+    via = fold(job.via).replace(" ", "")
+    for domain in BLOCKED_DOMAINS + tuple(cfg.get("blocked_domains", [])):
+        brand = domain.split(".")[0]
+        if _on(host, (domain,)) or domain in via or via == brand:
+            return domain
+    return None
+
+
 def _on(host: str, domains) -> bool:
     return any(host == d or host.endswith("." + d) for d in domains)
 

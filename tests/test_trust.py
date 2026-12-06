@@ -73,3 +73,24 @@ def test_custom_extra_phrases():
     job = assess(make(description="oferta con palabra-prohibida"),
                  {"extra_scam_phrases": ["palabra-prohibida"]}, now=NOW)
     assert job.trust_score < 100
+
+
+def test_paywalled_portals_are_blocked_by_link_or_origin():
+    from jobradar.trust import is_blocked
+
+    by_link = make(url="https://www.jobleads.com/job/123")
+    by_origin = make(url="https://jooble.org/desc/9", via="JobLeads")   # redirección de Jooble
+    by_domain_in_via = make(url="https://jooble.org/desc/9", via="jobleads.io")
+    clean = make(url="https://jooble.org/desc/9", via="linkedin.com")
+    assert is_blocked(by_link) == "jobleads.com"
+    assert is_blocked(by_origin) == "jobleads.com"
+    assert is_blocked(by_domain_in_via) == "jobleads.io"
+    assert is_blocked(clean) is None
+
+
+def test_blocked_domains_are_extendable_from_config():
+    from jobradar.trust import is_blocked
+
+    job = make(url="https://empleo-de-pago.com/x")
+    assert is_blocked(job) is None
+    assert is_blocked(job, {"blocked_domains": ["empleo-de-pago.com"]}) == "empleo-de-pago.com"

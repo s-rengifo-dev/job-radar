@@ -20,21 +20,33 @@ class SourceError(Exception):
 
 
 _SECRET = re.compile(r"(api[_-]?key|token|key)=[^&\s'\"]+", re.I)
+_RETRYABLE = (429, 500, 502, 503, 504)
 
 
-def redact(text) -> str:
-    """Oculta llaves en mensajes de error (las URLs de requests las incluyen)."""
-    return _SECRET.sub(r"\1=***", str(text))
+def redact(text, secrets: tuple[str, ...] = ()) -> str:
+    """Oculta llaves en mensajes de error.
+
+    Cubre `api_key=...` en la URL y, para APIs que ponen la llave en la ruta
+    (como Jooble), los textos exactos pasados en `secrets`.
+    """
+    out = _SECRET.sub(r"\1=***", str(text))
+    for secret in secrets:
+        if secret:
+            out = out.replace(secret, "***")
+    return out
 
 
-def get_json(url: str, params: dict | None = None, headers: dict | None = None,
-             timeout: int = 20, retries: int = 2):
+def _send(method: str, url: str, *, params=None, headers=None, body=None,
+          timeout: int = 20, retries: int = 2, secrets: tuple[str, ...] = ()):
     message, status = "", None
     for attempt in range(retries + 1):
         try:
-            resp = _session.get(url, params=params, headers=headers, timeout=timeout)
+            if method == "POST":
+                resp = _session.post(url, params=params, headers=headers, json=body, timeout=timeout)
+            else:
+                resp = _session.get(url, params=params, headers=headers, timeout=timeout)
         except requests.RequestException as exc:
-            message, status = redact(exc), None
+            message, status = redact(exc, secrets), None
         else:
             status = resp.status_code
             if status < 400:
@@ -43,13 +55,26 @@ def get_json(url: str, params: dict | None = None, headers: dict | None = None,
                 except ValueError:
                     message = "la respuesta no es JSON"
                     break
-            detail = redact(" ".join(resp.text[:200].split()))
+            detail = redact(" ".join(resp.text[:200].split()), secrets)
             message = f"HTTP {status}: {detail}"
-            if status not in (429, 500, 502, 503, 504):
+            if status not in _RETRYABLE:
                 break  # 401/403/422...: reintentar no ayuda
         if attempt < retries:
             time.sleep(1.5 * (attempt + 1))
-    raise SourceError(f"{url.split('?')[0]} falló: {message}", status=status)
+    shown = redact(url.split("?")[0], secrets)
+    raise SourceError(f"{shown} falló: {message}", status=status)
+
+
+def get_json(url: str, params: dict | None = None, headers: dict | None = None,
+             timeout: int = 20, retries: int = 2, secrets: tuple[str, ...] = ()):
+    return _send("GET", url, params=params, headers=headers, timeout=timeout,
+                 retries=retries, secrets=secrets)
+
+
+def post_json(url: str, body: dict, headers: dict | None = None, timeout: int = 20,
+              retries: int = 2, secrets: tuple[str, ...] = ()):
+    return _send("POST", url, headers=headers, body=body, timeout=timeout,
+                 retries=retries, secrets=secrets)
 
 
 def check_url_alive(url: str, timeout: int = 10) -> bool | None:

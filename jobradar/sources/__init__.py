@@ -3,11 +3,13 @@ from __future__ import annotations
 from .base import Source
 from .brave import BraveSource
 from .google_jobs import GoogleJobsSource
+from .himalayas import HimalayasSource
+from .jooble import JoobleSource
 from .remoteok import RemoteOKSource
 from .remotive import RemotiveSource
 
 REGISTRY: dict[str, type[Source]] = {
-    cls.name: cls for cls in (GoogleJobsSource, BraveSource, RemotiveSource, RemoteOKSource)
+    cls.name: cls for cls in (GoogleJobsSource, BraveSource, JoobleSource, HimalayasSource, RemotiveSource, RemoteOKSource)
 }
 
 

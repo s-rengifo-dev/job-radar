@@ -62,3 +62,22 @@ def test_storage_only_new():
     again = Job("QA", "ACME", "", "https://other.com/2", "y")
     fresh = Job("QA Lead", "Beta", "", "https://b.com/3", "x")
     assert db.filter_new([again, fresh]) == [fresh]
+
+
+def test_analyze_drops_offers_from_paywalled_portals():
+    good = Job("QA Automation Engineer", "Acme", "Colombia", "https://boards.greenhouse.io/a/1",
+               "test", description="Python Selenium Jira")
+    paywalled = Job("QA Automation Engineer", "Otra", "Colombia", "https://jooble.org/desc/7",
+                    "jooble", via="jobleads.com", description="Python Selenium Jira")
+    accepted, suspicious = analyze([good, paywalled], CFG, check_urls=False)
+    assert [j.company for j in accepted] == ["Acme"]
+    assert suspicious == []          # se ocultan, no se tratan como estafa
+
+
+def test_drop_blocked_reports_what_it_removed():
+    from jobradar.pipeline import drop_blocked
+
+    a = Job("QA", "A", "", "https://www.jobleads.com/1", "x")
+    b = Job("QA", "B", "", "https://linkedin.com/jobs/1", "x")
+    kept, dropped = drop_blocked([a, b])
+    assert kept == [b] and dropped == [a]

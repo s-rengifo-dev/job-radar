@@ -9,15 +9,14 @@ from .http import SourceError
 from .models import Job
 from .scoring import score_job
 from .sources.base import Source
-from .trust import assess
+from .trust import assess, is_blocked
 
 
 def collect(sources: list[Source], cfg: dict, log=print) -> tuple[list[Job], list[str]]:
     jobs: list[Job] = []
     errors: list[str] = []
-    queries = cfg.get("search", {}).get("queries", [])
     for src in sources:
-        for query in (queries if src.uses_queries else [""]):
+        for query in src.queries_for(cfg):
             try:
                 found = src.search(query, cfg)
                 log(f"  · {src.name} [{query or 'feed'}]: {len(found)} ofertas")
@@ -25,6 +24,14 @@ def collect(sources: list[Source], cfg: dict, log=print) -> tuple[list[Job], lis
             except SourceError as exc:
                 errors.append(f"{src.name} [{query or 'feed'}]: {exc}")
     return jobs, errors
+
+
+def drop_blocked(jobs: list[Job], trust_cfg: dict | None = None) -> tuple[list[Job], list[Job]]:
+    """Separa las ofertas de portales que exigen pago para postular."""
+    kept, dropped = [], []
+    for job in jobs:
+        (dropped if is_blocked(job, trust_cfg) else kept).append(job)
+    return kept, dropped
 
 
 def dedupe(jobs: list[Job]) -> list[Job]:
@@ -55,6 +62,7 @@ def analyze(jobs: list[Job], cfg: dict, check_urls: bool = True,
     min_match = out_cfg.get("min_match", 35)
     min_trust = trust_cfg.get("min_trust", 50)
 
+    jobs, _ = drop_blocked(jobs, trust_cfg)
     scored = [score_job(j, profile) for j in dedupe(jobs)]
     relevant = [j for j in scored if j.match_score >= min_match]
 

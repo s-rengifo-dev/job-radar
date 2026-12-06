@@ -7,7 +7,7 @@ from pathlib import Path
 
 from .config import load_config, load_env
 from .models import Job
-from .pipeline import analyze, collect, dedupe
+from .pipeline import analyze, collect, dedupe, drop_blocked
 from .report import write_reports
 from .sources import REGISTRY, build_sources
 from .storage import Storage
@@ -63,6 +63,9 @@ def cmd_run(args: argparse.Namespace) -> int:
     for err in errors:
         print(f"⚠ {err}")
     print(f"Ofertas crudas: {len(jobs)}")
+    _, blocked = drop_blocked(jobs, cfg.get("trust", {}))
+    if blocked:
+        print(f"⊘ {len(blocked)} ofertas ocultas por venir de portales que exigen pago para postular")
     accepted, suspicious = analyze(jobs, cfg, check_urls=check_urls)
     if args.debug:
         _print_debug(jobs, cfg.get("output", {}).get("min_match", 40))

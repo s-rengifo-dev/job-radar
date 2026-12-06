@@ -16,6 +16,17 @@ class Source(ABC):
     def available(self) -> bool:
         return all(os.getenv(key) for key in self.requires_env)
 
+    def queries_for(self, cfg: dict) -> list[str]:
+        """Palabras de búsqueda de esta fuente.
+
+        Usa la lista propia de su sección del config (p. ej. `himalayas.queries`)
+        y, si no existe, la general `search.queries`.
+        """
+        if not self.uses_queries:
+            return [""]
+        own = cfg.get(self.name, {}).get("queries")
+        return own or cfg.get("search", {}).get("queries", [])
+
     @abstractmethod
     def search(self, query: str, cfg: dict) -> list[Job]:
         ...
