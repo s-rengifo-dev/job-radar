@@ -207,3 +207,19 @@ def test_cli_focus_option_runs_only_that_tier_and_rejects_unknown():
         html = next(Path(tmp).glob("*.html")).read_text(encoding="utf-8")
         assert "Nivel 3 · Desarrollo Android" in html and "Nivel 1" not in html
         assert main(["run", "--demo", "--out", tmp, "--config", str(TIERS_PATH), "--focus", "devops"]) == 2
+
+
+def test_cli_debug_flag_lists_ranked_offers_with_tier_remote_and_hidden_marks():
+    # Regresión: una edición borró _print_debug y --debug fallaba con NameError sin que ninguna prueba lo notara.
+    import contextlib
+    import io
+
+    buffer = io.StringIO()
+    with tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stdout(buffer):
+        code = main(["run", "--demo", "--debug", "--out", tmp, "--config", str(TIERS_PATH)])
+    out = buffer.getvalue()
+    assert code == 0
+    assert "DEBUG: top" in out
+    assert "N3:android" in out and "N1:qa" in out      # nivel y enfoque de cada oferta
+    assert "⊘" in out                                  # ofertas ocultas por un filtro del perfil
+    assert "remoto" in out

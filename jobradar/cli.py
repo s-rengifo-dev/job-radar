@@ -36,6 +36,31 @@ def _print_summary(accepted: list[Job], suspicious: list[Job]) -> None:
         print(f"  ✖ {job.title} — {'; '.join(job.trust_flags[:2])}")
 
 
+def _tags(job: Job) -> str:
+    parts = [f"N{job.tier}:{job.focus}", "remoto" if job.remote else "presencial/híbrido"]
+    if job.english_required:
+        parts.append(f"inglés {job.english_required}" + ("?" if job.english_assumed else ""))
+    return ", ".join(parts)
+
+
+def _print_debug(jobs: list[Job], cfg: dict, top: int = 15) -> None:
+    """Muestra las mejores ofertas por afinidad, hayan pasado el filtro o no."""
+    min_match = cfg.get("output", {}).get("min_match", 40)
+    profiles = {f["id"]: f["profile"] for f in build_focuses(cfg)}
+    kept, _ = drop_blocked(jobs, cfg.get("trust", {}))  # las bloqueadas nunca se puntúan
+    ranked = sorted(dedupe(kept), key=lambda j: j.match_score, reverse=True)[:top]
+    print(f"\n--- DEBUG: top {len(ranked)} por afinidad (umbral = {min_match}) ---")
+    for job in ranked:
+        if hidden_reason(job, profiles.get(job.focus, {})):
+            mark = "⊘"  # oculta por un filtro de tu perfil (remoto / inglés)
+        else:
+            mark = "✔" if job.match_score >= min_match else "✖"
+        print(f"{mark} {job.match_score:>3} | {job.title[:50]} | {job.company[:18]} | {_tags(job)}")
+        if job.match_notes:
+            print(f"        notas: {'; '.join(job.match_notes)}")
+    print()
+
+
 def cmd_run(args: argparse.Namespace) -> int:
     load_env()
     cfg = load_config(args.config)
