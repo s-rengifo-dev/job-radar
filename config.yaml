@@ -42,6 +42,7 @@ focus:
   - id: qa
     label: "QA y automatización"
     cv: "CV_QA"                      # nombre de la hoja de vida que usarás para este enfoque
+    days: [lun, mar, mie, jue, vie, sab]   # días en que corre el modo automático (--scheduled)
     queries: ["QA automation", "analista de pruebas", "QA junior remoto"]
     queries_en: ["QA automation", "QA engineer", "SDET"]   # para fuentes solo en inglés (Himalayas)
     target_titles:
@@ -98,6 +99,7 @@ focus:
   - id: backend
     label: "Desarrollo backend"
     cv: "CV_Backend"
+    days: [mar, vie]                 # solo dos días a la semana: ahorra búsquedas de SerpAPI
     queries: ["desarrollador backend Node.js", "backend developer junior remoto"]
     queries_en: ["Node.js backend developer", "junior backend engineer"]
     target_titles:
@@ -137,6 +139,7 @@ focus:
   - id: android
     label: "Desarrollo Android"
     cv: "CV_Android"
+    days: [mar, vie]
     queries: ["desarrollador Android Kotlin", "Android developer junior remoto"]
     queries_en: ["Android developer Kotlin", "junior Android engineer"]
     target_titles:
@@ -173,6 +176,16 @@ search:
   country: co
   language: es
   # `queries` generales: solo se usan si ningún enfoque define las suyas.
+
+# Modo automático (python -m jobradar run --scheduled ...)
+schedule:
+  utc_offset: -5       # Colombia = UTC-5 todo el año; define qué día es «hoy» para `days`
+
+# Mensajes de Telegram (necesitan TELEGRAM_BOT_TOKEN y TELEGRAM_CHAT_ID)
+telegram:
+  top_per_tier: 5      # máximo de ofertas por nivel en cada envío
+  notify_empty: true   # avisar también cuando no hay ofertas nuevas (así sabes que el robot sigue vivo)
+  include_errors: true # incluir en el mensaje las fuentes que fallaron
 
 # Qué fuentes usar (las que no tengan llave en .env se omiten con aviso)
 sources: [google_jobs, brave, jooble, himalayas, remotive, remoteok]

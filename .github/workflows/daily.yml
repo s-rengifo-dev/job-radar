@@ -1,25 +1,53 @@
-name: Búsqueda diaria
+name: Búsqueda diaria y envío a Telegram
+
 on:
   schedule:
-    - cron: "0 12 * * 1-5"   # 7:00 a.m. hora Colombia, lunes a viernes
-  workflow_dispatch:
+    # Minutos, hora, día del mes, mes, día de la semana. GitHub usa UTC:
+    # 12:17 UTC = 7:17 a. m. en Colombia (UTC-5), de lunes (1) a sábado (6).
+    # El minuto 17 es a propósito: a la hora en punto GitHub va más cargado y retrasa los trabajos.
+    - cron: "17 12 * * 1-6"
+  workflow_dispatch:   # botón «Run workflow» para probarlo a mano
+
+concurrency:           # nunca dos ejecuciones a la vez (evita mensajes duplicados)
+  group: job-radar
+  cancel-in-progress: false
 
 jobs:
   radar:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
           cache: pip
+
       - run: pip install -r requirements.txt
-      - name: Buscar ofertas
+
+      # Cada ejecución arranca en una máquina nueva: sin esto el robot olvidaría
+      # las ofertas ya enviadas y te mandaría las mismas todos los días.
+      - name: Restaurar la memoria de ofertas vistas
+        uses: actions/cache@v4
+        with:
+          path: data
+          key: seen-${{ github.run_id }}
+          restore-keys: |
+            seen-
+
+      - name: Buscar y enviar a Telegram
         env:
           SERPAPI_KEY: ${{ secrets.SERPAPI_KEY }}
+          JOOBLE_API_KEY: ${{ secrets.JOOBLE_API_KEY }}
           BRAVE_API_KEY: ${{ secrets.BRAVE_API_KEY }}
-        run: python -m jobradar run --out output
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python -m jobradar run --scheduled --only-new --telegram --out output
+
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: ofertas
           path: output/
+          retention-days: 7

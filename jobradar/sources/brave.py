@@ -66,8 +66,9 @@ class BraveSource(Source):
         except SourceError as exc:
             if "TOKEN_INVALID" in str(exc) or exc.status in (401, 403):
                 raise SourceError(
-                    "Brave rechazó la llave BRAVE_API_KEY. Revisa en .env que sea la llave del "
-                    "plan Search, sin espacios ni comillas (o quita 'brave' de `sources`).",
+                    "Brave rechazó la llave BRAVE_API_KEY. Cada plan tiene sus propias llaves: "
+                    "activa el plan «Search» y crea la llave DESPUÉS, en API Keys; luego pégala en "
+                    ".env sin espacios ni comillas (o quita 'brave' de `sources`).",
                     status=exc.status, fatal=True,
                 ) from exc
             if exc.status != 422:

@@ -79,6 +79,8 @@ def analyze(jobs: list[Job], cfg: dict, check_urls: bool = True,
     trust_cfg = cfg.get("trust", {})
     min_trust = trust_cfg.get("min_trust", 50)
     focuses = build_focuses(cfg)
+    if not focuses:  # p. ej. un domingo sin enfoques programados
+        return [], []
     by_id = {f["id"]: f for f in focuses}
 
     jobs, _ = drop_blocked(jobs, trust_cfg)

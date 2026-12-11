@@ -1,6 +1,6 @@
 """Afinidad oferta <-> perfil (0-100), explicable punto por punto.
 
-Título (hasta 40) + habilidades (hasta 45) + ubicación (+15 / -20)
+Título (hasta 40) + habilidades (hasta 45) + ubicación (+15 / -30)
 - penalizaciones por seniority o área ajena.
 """
 from __future__ import annotations

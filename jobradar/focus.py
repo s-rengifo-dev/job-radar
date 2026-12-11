@@ -12,6 +12,7 @@ como un único enfoque, así que los config anteriores no se rompen.
 from __future__ import annotations
 
 import copy
+from datetime import datetime, timedelta, timezone
 
 from .models import Job
 from .scoring import score_job
@@ -113,3 +114,30 @@ def assign_focus(job: Job, focuses: list[dict]) -> Job:
     job.focus, job.focus_label, job.tier, job.cv = focus["id"], focus["label"], focus["tier"], focus["cv"]
     job.highlight, job.gaps = cv_hints(job, focus)
     return job
+
+
+# ---------------------------------------------------------------- horario por días
+DAY_KEYS = ("lun", "mar", "mie", "jue", "vie", "sab", "dom")
+
+
+def local_now(cfg: dict, now: datetime | None = None) -> datetime:
+    """Fecha y hora de tu zona. Colombia es UTC-5 todo el año (sin horario de verano),
+    así que basta un desfase fijo, sin la base de zonas horarias que Windows no trae."""
+    if now is not None:
+        return now
+    offset = cfg.get("schedule", {}).get("utc_offset", -5)
+    return datetime.now(timezone(timedelta(hours=offset)))
+
+
+def active_today(cfg: dict, now: datetime | None = None) -> dict:
+    """Copia del config con solo los enfoques que tocan HOY según su lista `days`.
+
+    `days` usa abreviaturas en español (lun, mar, mie, jue, vie, sab, dom); sin `days`
+    el enfoque corre todos los días. Un config sin enfoques no se modifica.
+    """
+    today = DAY_KEYS[local_now(cfg, now).weekday()]
+    new = copy.deepcopy(cfg)
+    for item in new.get("focus") or []:
+        days = [fold(str(d))[:3] for d in item.get("days", DAY_KEYS)]
+        item["enabled"] = item.get("enabled", True) and today in days
+    return new

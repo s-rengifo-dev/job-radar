@@ -6,7 +6,9 @@ import os
 from pathlib import Path
 
 from .config import load_config, load_env
-from .focus import build_focuses, select_focus
+from . import notify
+from .focus import active_today, build_focuses, local_now, select_focus
+from .http import SourceError
 from .models import Job
 from .pipeline import analyze, collect, dedupe, drop_blocked, hidden_reason
 from .report import write_reports
@@ -61,6 +63,59 @@ def _print_debug(jobs: list[Job], cfg: dict, top: int = 15) -> None:
     print()
 
 
+def _notify_telegram(cfg: dict, accepted: list[Job], suspicious: list[Job], errors: list[str], stats: dict) -> bool:
+    """Envía el resumen a Telegram. True si se entregó; False si falló (y entonces NO se
+    marcan las ofertas como vistas, para que la próxima corrida las reintente)."""
+    creds = notify.credentials()
+    if not creds:
+        print("⚠ Telegram: faltan TELEGRAM_BOT_TOKEN y/o TELEGRAM_CHAT_ID (revisa .env o los secretos de GitHub)")
+        return False
+    settings = cfg.get("telegram", {})
+    messages = notify.format_digest(
+        accepted,
+        suspicious_count=len(suspicious),
+        errors=errors if settings.get("include_errors", True) else [],
+        stats=stats,
+        when=local_now(cfg),
+        top_per_tier=settings.get("top_per_tier", 5),
+        notify_empty=settings.get("notify_empty", True),
+    )
+    try:
+        notify.send_digest(messages, *creds)
+    except SourceError as exc:
+        print(f"⚠ Telegram falló: {exc}")
+        return False
+    print(f"✉ {len(messages)} mensaje(s) enviado(s) a Telegram")
+    return True
+
+
+def cmd_telegram(args: argparse.Namespace) -> int:
+    load_env()
+    token = os.getenv("TELEGRAM_BOT_TOKEN")
+    if not token:
+        print("✖ Falta TELEGRAM_BOT_TOKEN en .env (se obtiene con @BotFather en Telegram).")
+        return 2
+    try:
+        if args.find_chat:
+            chats = notify.find_chats(token)
+            if not chats:
+                print("No hay chats todavía: abre tu bot en Telegram, pulsa Start (o escríbele «hola») y repite.")
+                return 1
+            for chat in chats:
+                print(f"TELEGRAM_CHAT_ID={chat['id']}   ({chat['type']}: {chat['name']})")
+        if args.test:
+            chat_id = os.getenv("TELEGRAM_CHAT_ID")
+            if not chat_id:
+                print("✖ Falta TELEGRAM_CHAT_ID en .env (usa --find-chat para descubrirlo).")
+                return 2
+            notify.send_message(token, chat_id, "✅ <b>Job Radar</b>: la conexión con Telegram funciona.")
+            print("✔ Mensaje de prueba enviado.")
+    except SourceError as exc:
+        print(f"✖ Telegram falló: {exc}")
+        return 1
+    return 0
+
+
 def cmd_run(args: argparse.Namespace) -> int:
     load_env()
     cfg = load_config(args.config)
@@ -70,6 +125,11 @@ def cmd_run(args: argparse.Namespace) -> int:
         except ValueError as exc:
             print(f"✖ {exc}")
             return 2
+    if args.scheduled:
+        cfg = active_today(cfg)
+    if not build_focuses(cfg):
+        print("ℹ Hoy no hay enfoques programados (revisa `days` en config.yaml): no se busca nada.")
+        return 0
     errors: list[str] = []
 
     if args.demo:
@@ -106,17 +166,21 @@ def cmd_run(args: argparse.Namespace) -> int:
     if args.debug:
         _print_debug(jobs, cfg)
 
+    db = None
     if not args.demo:
         db = Storage(cfg.get("output", {}).get("db_path", "data/seen.db"))
         if args.only_new:
             accepted = db.filter_new(accepted)
-        db.mark_seen(accepted)
+    delivered = _notify_telegram(cfg, accepted, suspicious, errors, stats) if args.telegram else True
+    if db is not None:
+        if delivered:  # si Telegram falló no se marcan como vistas: se reintentarán
+            db.mark_seen(accepted)
         db.close()
 
     paths = write_reports(accepted, suspicious, args.out, cfg.get("profile", {}).get("name", ""))
     _print_summary(accepted, suspicious)
     print(f"\nReporte: {paths['html']}")
-    return 0
+    return 0 if delivered else 1
 
 
 def _mask(value: str | None) -> str:
@@ -154,8 +218,16 @@ def main(argv: list[str] | None = None) -> int:
     run.add_argument("--only-new", action="store_true", help="oculta ofertas ya vistas")
     run.add_argument("--no-url-check", action="store_true", help="no verifica que los enlaces respondan")
     run.add_argument("--debug", action="store_true", help="muestra las mejores ofertas aunque no pasen el filtro")
+    run.add_argument("--scheduled", action="store_true",
+                     help="modo automático: solo los enfoques que tocan hoy según `days` del config")
+    run.add_argument("--telegram", action="store_true", help="envía el resumen a Telegram")
     run.add_argument("--demo", action="store_true", help="usa datos de ejemplo, sin red ni llaves")
     run.set_defaults(func=cmd_run)
+
+    tg = sub.add_parser("telegram", help="prepara y prueba la conexión con Telegram")
+    tg.add_argument("--find-chat", action="store_true", help="muestra tu TELEGRAM_CHAT_ID (escríbele antes al bot)")
+    tg.add_argument("--test", action="store_true", help="envía un mensaje de prueba")
+    tg.set_defaults(func=cmd_telegram)
 
     src = sub.add_parser("sources", help="muestra qué fuentes están configuradas")
     src.set_defaults(func=cmd_sources)
